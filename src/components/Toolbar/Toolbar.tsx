@@ -1,17 +1,24 @@
-import { useState, useRef, useEffect } from 'react';
-import { Download, Shuffle, Image } from 'lucide-react';
-import { useArtStore } from '@/store/useArtStore';
-import { exportImage, exportResolutions } from '@/utils/exportUtils';
+import { useState, useRef, useEffect } from "react";
+import { Download, Shuffle, Image } from "lucide-react";
+import { useArtStore } from "@/store/useArtStore";
+import { exportImage, exportResolutions } from "@/utils/exportUtils";
+import { colorSchemes, backgroundColors } from "@/utils/colorUtils";
 
 export default function Toolbar() {
-  const { mode, params, getCurrentColors, getCurrentBackground, randomize } = useArtStore();
+  const mode = useArtStore((s) => s.mode);
+  const params = useArtStore((s) => s.params);
+  const colorSchemeIndex = useArtStore((s) => s.colorSchemeIndex);
+  const backgroundColorIndex = useArtStore((s) => s.backgroundColorIndex);
+  const randomize = useArtStore((s) => s.randomize);
+  const colors = colorSchemes[colorSchemeIndex].colors;
+  const backgroundColor = backgroundColors[backgroundColorIndex];
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const updateSize = () => {
-      const canvas = document.querySelector('canvas');
+      const canvas = document.querySelector("canvas");
       if (canvas) {
         setCanvasSize({
           width: canvas.width / (window.devicePixelRatio || 1),
@@ -20,8 +27,8 @@ export default function Toolbar() {
       }
     };
     updateSize();
-    window.addEventListener('resize', updateSize);
-    return () => window.removeEventListener('resize', updateSize);
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
   }, []);
 
   useEffect(() => {
@@ -30,19 +37,19 @@ export default function Toolbar() {
         setShowExportMenu(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleExport = (resolutionIndex: number) => {
     exportImage(
       mode,
       params,
-      getCurrentColors(),
-      getCurrentBackground(),
+      colors,
+      backgroundColor,
       canvasSize.width,
       canvasSize.height,
-      resolutionIndex
+      resolutionIndex,
     );
     setShowExportMenu(false);
   };
@@ -86,14 +93,16 @@ export default function Toolbar() {
           </button>
 
           {showExportMenu && (
-            <div className="
+            <div
+              className="
               absolute bottom-full left-1/2 -translate-x-1/2 mb-2
               w-56 py-2 rounded-xl
               bg-stone-900/95 backdrop-blur-xl
               border border-white/10
               shadow-2xl
               overflow-hidden
-            ">
+            "
+            >
               {exportResolutions.map((res, index) => (
                 <button
                   key={res.name}
